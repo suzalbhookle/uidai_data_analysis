@@ -4,6 +4,8 @@ import seaborn as sns
 import glob
 import os
 
+import warnings
+warnings.filterwarnings("ignore")
 
 # Merge all data of a category into one
 def load_and_merge(folder_path: str, category_name: str) -> pd.DataFrame:
@@ -32,7 +34,7 @@ enrolment_path = os.path.join(basepath, "api_data_aadhar_enrolment")
 # dataframse of datasets
 df_biometric = load_and_merge(biometric_path, "Biometric")
 df_demographic = load_and_merge(demographic_path, "Demographic")
-df_enrolment = load_and_merge(enrolment_path, "Enrolment")
+df_enrollment = load_and_merge(enrolment_path, "Enrolment")
 
 # Cleaning Dataset
 state_mapping = {
@@ -89,7 +91,7 @@ valid_states = {
     "DADRA AND NAGAR HAVELI AND DAMAN AND DIU",
 }
 
-dfs = [df_biometric, df_demographic, df_enrolment]
+dfs = [df_biometric, df_demographic, df_enrollment]
 
 for i, df in enumerate(dfs):
 
@@ -112,8 +114,22 @@ for i, df in enumerate(dfs):
 
     dfs[i] = df
 
-df_biometric, df_demographic, df_enrolment = dfs
+df_biometric, df_demographic, df_enrollment = dfs
 
+# Droping Duplicates
+print("<------------------Before Processing Dupes--------------------->")
+print("Dupe in Biometric df: ", df_biometric.duplicated().sum())
+print("Dupe in Demographic df: ", df_demographic.duplicated().sum())
+print("Dupe in enrollment df: ", df_enrollment.duplicated().sum())
+
+df_biometric.drop_duplicates(inplace=True)
+df_demographic.drop_duplicates(inplace=True)
+df_enrollment.drop_duplicates(inplace=True)
+
+print("<------------------After Processing Dupes--------------------->")
+print("Dupe in Biometric df: ", df_biometric.duplicated().sum())
+print("Dupe in Demographic df: ", df_demographic.duplicated().sum())
+print("Dupe in enrollment df: ", df_enrollment.duplicated().sum())
 
 # Analysis
 
@@ -138,7 +154,7 @@ plt.savefig("demo_vs_bio.png")
 # THE CHILD COMPLIANCE GAP (MBU ANALYSIS)
 
 # We compare age 0-5 enrolments vs age 5-17 Biometric Updates
-state_child_enrol = df_enrolment.groupby("state")["age_0_5"].sum()
+state_child_enrol = df_enrollment.groupby("state")["age_0_5"].sum()
 state_child_bio = df_biometric.groupby("state")["bio_age_5_17"].sum()
 
 # Identify where child biometric updates are lagging behind enrolments

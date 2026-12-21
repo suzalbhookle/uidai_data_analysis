@@ -12,12 +12,58 @@ As Aadhaar nears universal coverage in India, the challenge shifts from **Identi
 ### Data Cleaning Highlights
 - **Geospatial Mapping:** Resolved variations like `WEST BANGAL` and `ORISSA` into a standardized valid list of 36 States/UTs.
 - **Integrity Checks:** Implemented Regex filters to remove numeric-only artifacts from geographic columns.
-- **Consolidation:** Merged 12 CSV partitions into a unified 3-tier data architecture.
+- **Consolidation:** Merged 12 CSV partitions (4 Biometric, 5 Demographic, 3 Enrolment) into a unified 3-tier data architecture.
+- **De-duplication:** Merging the partitions introduced repeated rows (the same state/district/date/pincode record appearing more than once), which would inflate every total. These are counted, dropped, and re-checked to confirm none remain.
+
+| Dataset     | Raw rows  | Duplicates removed | Rows after cleaning |
+|-------------|-----------|--------------------|---------------------|
+| Biometric   | 1,861,108 | 95,343             | 1,764,114           |
+| Demographic | 2,071,700 | 473,908 (~23%)     | 1,596,163           |
+| Enrolment   | 1,006,029 | 23,473             | 982,133             |
+
+*"Rows after cleaning" also excludes rows dropped by the state validation step. All 36 States/UTs remain in every dataset.*
 
 ## Key Analyses
 1. **Digital vs. Physical Maturity:** Comparing Demographic (voluntary) vs. Biometric (mandatory) updates.
 2. **Child Compliance Gap:** Tracking the transition of infants (0-5) to the Mandatory Biometric Update (5-17) phase.
 3. **Temporal Trends:** Mapping surges in digital adoption for the adult population.
+
+## Key Findings
+All figures below are computed on the de-duplicated data.
+
+### 1. Biometric updates outnumber demographic updates ~1.9 : 1
+| Update type | Total (age 5+) |
+|-------------|----------------|
+| Biometric   | 68,221,645     |
+| Demographic | 36,589,165     |
+
+Mandatory biometric refreshes, not voluntary demographic changes (address, mobile), drive most update traffic. Chart: `demo_vs_bio.png`.
+
+### 2. Child biometric compliance varies sharply by state
+Nationally there were **33.4M** biometric updates for ages 5-17 against **3.47M** enrolments for ages 0-5. The update-to-enrolment ratio by state:
+
+| Highest ratio |       | Lowest ratio |       |
+|---------------|-------|--------------|-------|
+| Manipur       | 32.19 | Ladakh       | 5.91  |
+| Andaman & Nicobar Islands | 30.23 | Assam | 4.16 |
+| Arunachal Pradesh | 21.50 | West Bengal | 3.78 |
+| Mizoram       | 20.96 | Meghalaya    | 1.70  |
+| Chandigarh    | 20.48 | Dadra & Nagar Haveli and Daman & Diu | 1.10 |
+
+Meghalaya and Dadra & Nagar Haveli and Daman & Diu have the lowest ratios, which suggests possible gaps in Mandatory Biometric Update (MBU) coverage. Chart: `child_compliance.png` (top 10 states).
+
+### 3. Adult demographic updates surged in late 2025
+Monthly adult (17+) demographic updates:
+
+| Month | Updates | | Month | Updates |
+|-------|---------|-|-------|---------|
+| Mar 2025 | 7,468,265 | | Aug 2025 | 0 *(no data)* |
+| Apr 2025 | 786,863 | | Sep 2025 | 5,340,815 |
+| May 2025 | 816,557 | | Oct 2025 | 3,465,594 |
+| Jun 2025 | 918,041 | | Nov 2025 | 6,465,572 |
+| Jul 2025 | 1,315,305 | | Dec 2025 | 6,415,666 |
+
+After a high March and a quiet April–July (under 1.4M a month), volumes rose to between 3.5M and 6.5M a month from September onward. **August 2025 has no records** in the dataset, so it is a gap in the data, not a real drop to zero. Chart: `adult_trend.png`.
 
 ## Getting Started
 
