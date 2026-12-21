@@ -4,8 +4,6 @@ import seaborn as sns
 import glob
 import os
 
-import warnings
-warnings.filterwarnings("ignore")
 
 # Merge all data of a category into one
 def load_and_merge(folder_path: str, category_name: str) -> pd.DataFrame:
@@ -143,7 +141,9 @@ plt.figure(figsize=(7, 5))
 sns.barplot(
     x=["Demographic Updates", "Biometric Updates"],
     y=[total_demo, total_bio],
+    hue=["Demographic Updates", "Biometric Updates"],
     palette="viridis",
+    legend=False,
 )
 plt.ticklabel_format(style="plain", axis="y")
 plt.title("National Trend: Demographic vs. Biometric Demand")
@@ -171,7 +171,7 @@ plt.savefig("child_compliance.png")
 
 # Tracking demo_age_17_ (Adults updating mobile/address for digital services)
 df_demographic.set_index("date", inplace=True)
-adult_digital_trend = df_demographic.resample("M")["demo_age_17_"].sum()
+adult_digital_trend = df_demographic.resample("ME")["demo_age_17_"].sum()
 
 plt.figure(figsize=(12, 5))
 adult_digital_trend.plot(color="green", marker="o", linestyle="--")

@@ -13,7 +13,7 @@ As Aadhaar nears universal coverage in India, the challenge shifts from **Identi
 - **Geospatial Mapping:** Resolved variations like `WEST BANGAL` and `ORISSA` into a standardized valid list of 36 States/UTs.
 - **Integrity Checks:** Implemented Regex filters to remove numeric-only artifacts from geographic columns.
 - **Consolidation:** Merged 12 CSV partitions (4 Biometric, 5 Demographic, 3 Enrolment) into a unified 3-tier data architecture.
-- **De-duplication:** Merging the partitions introduced repeated rows (the same state/district/date/pincode record appearing more than once), which would inflate every total. These are counted, dropped, and re-checked to confirm none remain.
+- **De-duplication:** The source files contain repeated rows, some within a single file and some across partitions. Left in, they would inflate every total. Identical rows (every column, counts included, the same) are counted, dropped, and re-checked to confirm none remain. Most biometric and enrolment duplicates sit inside single files. Only the demographic data has a large share repeated across files.
 
 | Dataset     | Raw rows  | Duplicates removed | Rows after cleaning |
 |-------------|-----------|--------------------|---------------------|
